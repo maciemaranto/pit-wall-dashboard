@@ -1,11 +1,24 @@
 import sys
 import pandas as pd
+import sqlite3
 from PySide6.QtWidgets import QApplication, QMainWindow
 from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 from matplotlib.figure import Figure
 
 
-data = pd.read_csv("data/sample.csv")
+csv_data = pd.read_csv("data/sample.csv")
+
+connection = sqlite3.connect("telemetry.db")
+csv_data.to_sql("telemetry", connection, if_exists="replace", index=False)
+
+query = """
+SELECT time_s, speed_kph, throttle_pct, brake
+FROM telemetry
+ORDER BY time_s
+"""
+
+data = pd.read_sql_query(query, connection)
+connection.close()
 
 app = QApplication(sys.argv)
 
